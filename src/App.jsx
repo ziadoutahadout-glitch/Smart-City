@@ -1,410 +1,452 @@
+import { useState, useEffect } from 'react'
+
 const news = [
   {
-    category: "Actualités",
-    title: "Ouverture des candidatures au programme doctoral international",
-    date: "15 mai 2026",
+    id: 1,
+    title: "Lancement de l'Initiative Smart City 2026",
+    category: "Actualité",
+    date: "15 Mai 2026",
+    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&h=400&fit=crop",
+    content: "L'Université Cadi Ayyad lance son projet ambitieux de Smart City, visant à transformer l'écosystème urbain de Marrakech avec des solutions innovantes et durables. Ce projet regroupe les meilleures ressources académiques et technologiques pour développer des applications intelligentes."
   },
   {
-    category: "Recherche",
-    title: "Nouvelle plateforme de collaboration en sciences appliquées",
-    date: "12 mai 2026",
-  },
-  {
+    id: 2,
+    title: "Programme de Formation en Technologie Urbaine",
     category: "Formation",
-    title: "Lancement des stages en entreprise 2026–2027",
-    date: "10 mai 2026",
+    date: "12 Mai 2026",
+    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&h=400&fit=crop",
+    content: "Découvrez notre nouveau programme spécialisé en technologies urbaines intelligentes et solutions numériques pour les villes du futur. Ce programme innovant combine enseignement académique et apprentissage pratique sur des projets réels."
   },
-];
+  {
+    id: 3,
+    title: "Séminaire: Durabilité et Innovation Urbaine",
+    category: "Événement",
+    date: "10 Mai 2026",
+    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&h=400&fit=crop",
+    content: "Rejoignez-nous pour un séminaire international sur l'intégration de la durabilité dans les projets de smart cities. Des experts mondiaux partageront leur expérience et meilleures pratiques."
+  },
+  {
+    id: 4,
+    title: "Appel à Projets - Innovations Numériques",
+    category: "Appel",
+    date: "8 Mai 2026",
+    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&h=400&fit=crop",
+    content: "L'UCA invite étudiants et chercheurs à soumettre leurs projets innovants en technologies urbaines. Les meilleurs projets seront financés et accompagnés pour leur développement."
+  },
+]
 
-const sidebarNews = [
-  { title: "Calendrier des examens : tout ce qu'il faut savoir", date: "18 mai 2026" },
-  { title: "Bourses de mobilité académique ouvertes", date: "15 mai 2026" },
-  { title: "Journée de l'innovation : 22 mai à 14h", date: "14 mai 2026" },
-  { title: "Convention avec trois universités partenaires signée", date: "10 mai 2026" },
-  { title: "Appel à projets étudiants — Clôture 31 mai", date: "8 mai 2026" },
-  { title: "Séminaire : IA et transformation numérique", date: "5 mai 2026" },
-];
-
-const navMenu = {
-  universite: [
-    { title: "Présentation", items: ["Historique", "Missions", "Mot du Recteur"] },
-    { title: "Gouvernance", items: ["Présidence", "Organigramme", "Conseils"] },
-    { title: "Réseau", items: ["Établissements", "Partenariats", "Alumni"] },
-  ],
-  recherche: [
-    { title: "Structures", items: ["Laboratoires", "Équipes", "Publications"] },
-    { title: "Doctorat", items: ["Écoles doctorales", "Bourses", "Thèses"] },
-  ],
-};
-
-const stats = [
-  { value: "8500+", label: "Étudiants actifs" },
-  { value: "45", label: "Laboratoires" },
-  { value: "150+", label: "Partenaires" },
-  { value: "12", label: "Établissements" },
-];
-
-const institutions = [
-  "ENSA Marrakech",
-  "FST Gueliz",
-  "FS Semlalia",
-  "Faculté de Médecine",
-  "EST Essaouira",
-  "ENCG Marrakech",
-];
-
-const research = [
-  { title: "Laboratoires de recherche", description: "8 laboratoires certifiés CNRST menant des projets de recherche appliquée" },
-  { title: "Pôles d'innovation", description: "Initiatives en IA, systèmes intelligents et transformation numérique" },
-];
-
-function LogoIcon() {
-  return (
-    <div className="flex h-12 w-12 items-center justify-center rounded border border-[#d7dee7] bg-white">
-      <span className="text-[12px] font-bold text-[#1a3a6b]">UCA</span>
-    </div>
-  );
-}
-
-function IconBuildingColumns() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6 text-[#1a3a6b]" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="3" y="5" width="3" height="14" />
-      <rect x="9" y="3" width="3" height="16" />
-      <rect x="15" y="7" width="3" height="12" />
-      <line x1="2" y1="19" x2="22" y2="19" />
-    </svg>
-  );
-}
+const pillars = [
+  { title: "Infrastructure", desc: "Villes intelligentes et connectées pour le bien-être urbain", icon: "🏗️" },
+  { title: "Mobilité", desc: "Transports durables et solutions numériques innovantes", icon: "🚀" },
+  { title: "Énergie", desc: "Gestion intelligente des ressources et efficacité énergétique", icon: "⚡" },
+  { title: "Gouvernance", desc: "Services numériques accessibles et gouvernance transparente", icon: "📊" },
+]
 
 export default function App() {
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [activeNav, setActiveNav] = useState('Accueil')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 50)
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  const scrollToSection = (sectionId) => {
+    setActiveNav(sectionId)
+    const element = document.getElementById(sectionId)
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-[#f4f6f8] font-sans text-[#2c3e50]">
+    <div style={{ minHeight: '100vh', backgroundColor: '#fff', fontFamily: "'Inter', 'Almarai', sans-serif", color: '#262626' }}>
+      {/* TOPBAR */}
+      <div style={{ backgroundColor: '#262626', padding: '0.5rem 1rem', fontSize: '12px', display: 'flex', justifyContent: 'flex-end', gap: '1.2rem' }}>
+        <a href="#" style={{ color: '#ccc', textDecoration: 'none', transition: 'all 0.3s', cursor: 'pointer' }} onMouseEnter={(e) => { e.target.style.color = '#C67037'; e.target.style.textDecoration = 'underline' }} onMouseLeave={(e) => { e.target.style.color = '#ccc'; e.target.style.textDecoration = 'none' }}>Français</a>
+        <span style={{ color: '#666' }}>|</span>
+        <a href="#" style={{ color: '#ccc', textDecoration: 'none', transition: 'all 0.3s', cursor: 'pointer' }} onMouseEnter={(e) => { e.target.style.color = '#C67037'; e.target.style.textDecoration = 'underline' }} onMouseLeave={(e) => { e.target.style.color = '#ccc'; e.target.style.textDecoration = 'none' }}>English</a>
+        <span style={{ color: '#666' }}>|</span>
+        <a href="#contact" style={{ color: '#ccc', textDecoration: 'none', transition: 'color 0.3s', cursor: 'pointer' }} onMouseEnter={(e) => e.target.style.color = '#C67037'} onMouseLeave={(e) => e.target.style.color = '#ccc'}>Contact</a>
+      </div>
+
       {/* HEADER */}
-      <header className="border-b border-[#dde3ea] bg-white">
-        {/* Top bar */}
-        <div className="border-b border-[#dde3ea] bg-[#f4f6f8]">
-          <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-2 text-[12px]">
-            <div className="flex items-center gap-3 text-[#2c3e50]">
-              <a href="#" className="hover:text-[#1a3a6b]">
-                Français
-              </a>
-              <span className="text-[#aaa]">|</span>
-              <a href="#" className="hover:text-[#1a3a6b]">
-                English
-              </a>
-            </div>
-            <a href="#" className="font-semibold text-[#1a3a6b] hover:underline">
-              Espace Étudiants
-            </a>
-          </div>
-        </div>
+      <header style={{ 
+        backgroundColor: '#fff', 
+        borderBottom: '1px solid #D9D9D9', 
+        position: 'sticky', 
+        top: 0, 
+        zIndex: 50, 
+        boxShadow: isScrolled ? '0 4px 12px rgba(0,0,0,0.1)' : '0 2px 4px rgba(0,0,0,0.05)',
+        transition: 'box-shadow 0.3s'
+      }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '1rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <a href="#" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', cursor: 'pointer' }}>
+            <img src="/uca-logo.jpg" alt="UCA Marrakech Smart City" style={{ height: '50px', objectFit: 'contain', transition: 'transform 0.3s' }} onMouseEnter={(e) => e.target.style.transform = 'scale(1.05)'} onMouseLeave={(e) => e.target.style.transform = 'scale(1)'} />
+          </a>
 
-        {/* Logo & Search */}
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-3">
-            <LogoIcon />
-            <div>
-              <p className="text-[24px] font-semibold text-[#1a3a6b]">Smart Inov | UCA</p>
-              <p className="text-[12px] text-[#5f6f80]">Université Cadi Ayyad</p>
-            </div>
-          </div>
-          <div className="w-full lg:w-[280px]">
-            <input
-              type="search"
-              placeholder="Rechercher..."
-              className="w-full border border-[#dde3ea] bg-white px-3 py-2 text-[14px] text-[#2c3e50] outline-none"
-            />
-          </div>
-        </div>
+          {/* Desktop Navigation */}
+          <nav style={{ display: 'flex', gap: '3rem', alignItems: 'center' }}>
+            {['Accueil', 'Projets', 'Formation', 'Actualités'].map((item) => (
+              <button
+                key={item}
+                onClick={() => scrollToSection(item)}
+                style={{
+                  color: activeNav === item ? '#C67037' : '#262626',
+                  textDecoration: 'none',
+                  fontWeight: activeNav === item ? 600 : 500,
+                  fontSize: '0.95rem',
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  borderBottom: activeNav === item ? '2px solid #C67037' : '2px solid transparent',
+                  paddingBottom: '0.3rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s'
+                }}
+                onMouseEnter={(e) => {
+                  if (activeNav !== item) {
+                    e.target.style.borderBottom = '2px solid #C67037'
+                    e.target.style.color = '#C67037'
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (activeNav !== item) {
+                    e.target.style.borderBottom = '2px solid transparent'
+                    e.target.style.color = '#262626'
+                  }
+                }}
+              >
+                {item}
+              </button>
+            ))}
+          </nav>
 
-        {/* Navigation */}
-        <nav className="border-t border-[#dde3ea] bg-white">
-          <div className="mx-auto max-w-[1200px] overflow-x-auto px-4">
-            <ul className="flex min-w-max items-stretch text-[15px] font-semibold text-[#1a3a6b]">
-              <li className="border-r border-[#dde3ea]">
-                <a href="#" className="block px-4 py-3 hover:bg-[#f4f6f8]">
-                  Accueil
-                </a>
-              </li>
-              <li className="group relative border-r border-[#dde3ea]">
-                <button className="block w-full px-4 py-3 text-left hover:bg-[#f4f6f8]">
-                  Université ▾
-                </button>
-                <div className="invisible absolute left-0 top-full z-20 border border-[#dde3ea] bg-white opacity-0 group-hover:visible group-hover:opacity-100">
-                  <div className="grid w-[700px] grid-cols-3">
-                    {navMenu.universite.map((col) => (
-                      <div key={col.title} className="border-r border-[#dde3ea] p-3 last:border-r-0">
-                        <h4 className="mb-2 text-[13px] font-semibold text-[#1a3a6b]">{col.title}</h4>
-                        <ul className="space-y-1 text-[13px] font-normal text-[#2c3e50]">
-                          {col.items.map((item) => (
-                            <li key={item}>
-                              <a href="#" className="hover:text-[#1a3a6b]">
-                                {item}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </li>
-              <li className="border-r border-[#dde3ea]">
-                <a href="#" className="block px-4 py-3 hover:bg-[#f4f6f8]">
-                  Formations ▾
-                </a>
-              </li>
-              <li className="group relative border-r border-[#dde3ea]">
-                <button className="block w-full px-4 py-3 text-left hover:bg-[#f4f6f8]">
-                  Recherche ▾
-                </button>
-                <div className="invisible absolute left-0 top-full z-20 border border-[#dde3ea] bg-white opacity-0 group-hover:visible group-hover:opacity-100">
-                  <div className="grid w-[520px] grid-cols-2">
-                    {navMenu.recherche.map((col) => (
-                      <div key={col.title} className="border-r border-[#dde3ea] p-3 last:border-r-0">
-                        <h4 className="mb-2 text-[13px] font-semibold text-[#1a3a6b]">{col.title}</h4>
-                        <ul className="space-y-1 text-[13px] font-normal text-[#2c3e50]">
-                          {col.items.map((item) => (
-                            <li key={item}>
-                              <a href="#" className="hover:text-[#1a3a6b]">
-                                {item}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </li>
-              <li className="border-r border-[#dde3ea]">
-                <a href="#" className="block px-4 py-3 hover:bg-[#f4f6f8]">
-                  Actualités
-                </a>
-              </li>
-              <li>
-                <a href="#" className="block px-4 py-3 hover:bg-[#f4f6f8]">
-                  Contact
-                </a>
-              </li>
-            </ul>
-          </div>
-        </nav>
+          {/* CTA Button */}
+          <button
+            style={{
+              backgroundColor: '#C67037',
+              color: '#fff',
+              padding: '10px 24px',
+              border: 'none',
+              fontSize: '0.9rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.3s',
+              borderRadius: '3px'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.backgroundColor = '#A85729'
+              e.target.style.transform = 'translateY(-2px)'
+              e.target.style.boxShadow = '0 4px 12px rgba(198,112,55,0.3)'
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.backgroundColor = '#C67037'
+              e.target.style.transform = 'translateY(0)'
+              e.target.style.boxShadow = 'none'
+            }}
+          >
+            S'Inscrire
+          </button>
+        </div>
       </header>
 
-      <main>
-        {/* Banner */}
-        <section className="border-b border-[#dde3ea] bg-[#1a3a6b] text-white">
-          <div className="mx-auto max-w-[1200px] px-4 py-12">
-            <p className="text-[13px] text-white/80">Accueil</p>
-            <h1 className="mt-2 text-[40px] font-semibold">Université Cadi Ayyad</h1>
-            <p className="mt-3 max-w-[700px] text-[16px] leading-8 text-white/90">
-              Plateforme d'excellence académique, de recherche appliquée et d'innovation numérique au service de l'enseignement
-              supérieur et du territoire.
-            </p>
+      {/* BREADCRUMB */}
+      <div style={{ backgroundColor: '#f9f9f9', padding: '0.8rem 1rem', fontSize: '0.85rem', borderBottom: '1px solid #D9D9D9' }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto', color: '#6f6f6f' }}>
+          <a href="#" style={{ color: '#C67037', textDecoration: 'none', cursor: 'pointer' }}>Accueil</a>
+          <span style={{ margin: '0 0.5rem' }}>›</span>
+          <span>Initiative Smart City</span>
+        </div>
+      </div>
+
+      {/* HERO SECTION */}
+      <section id="Accueil" style={{ backgroundColor: '#262626', color: '#fff', padding: '5rem 1rem', textAlign: 'center', backgroundImage: 'url("https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&h=600&fit=crop")', backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed', position: 'relative', minHeight: '500px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(38, 38, 38, 0.7)' }}></div>
+        <div style={{ maxWidth: '900px', position: 'relative', zIndex: 1 }}>
+          <h1 style={{ fontSize: '3rem', fontWeight: 700, margin: '0 0 1rem 0', lineHeight: 1.3, animation: 'fadeIn 0.8s ease' }}>Université Cadi Ayyad</h1>
+          <h2 style={{ fontSize: '1.8rem', fontWeight: 300, margin: '0 0 1.5rem 0', color: '#efefef', animation: 'fadeIn 0.8s ease 0.2s both' }}>Initiative Smart City Marrakech</h2>
+          <p style={{ fontSize: '1.1rem', lineHeight: 1.7, color: '#d0d0d0', marginBottom: '2.5rem', maxWidth: '700px', margin: '0 auto 2.5rem', animation: 'fadeIn 0.8s ease 0.4s both' }}>
+            Transformer les villes du futur à travers l'innovation, la durabilité et les technologies numériques intelligentes.
+          </p>
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', animation: 'fadeIn 0.8s ease 0.6s both' }}>
+            <button
+              style={{
+                backgroundColor: '#C67037',
+                color: '#fff',
+                padding: '14px 35px',
+                border: 'none',
+                fontSize: '0.95rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.3s',
+                borderRadius: '3px'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.backgroundColor = '#A85729'
+                e.target.style.transform = 'translateY(-2px)'
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = '#C67037'
+                e.target.style.transform = 'translateY(0)'
+              }}
+            >
+              Découvrir le Projet
+            </button>
+            <button
+              style={{
+                backgroundColor: 'transparent',
+                color: '#fff',
+                padding: '14px 35px',
+                border: '1px solid #fff',
+                fontSize: '0.95rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.3s',
+                borderRadius: '3px'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.backgroundColor = '#fff'
+                e.target.style.color = '#262626'
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = 'transparent'
+                e.target.style.color = '#fff'
+              }}
+            >
+              En Savoir Plus
+            </button>
           </div>
-        </section>
+        </div>
 
-        {/* News Grid + Sidebar */}
-        <section className="mx-auto grid max-w-[1200px] grid-cols-1 gap-6 px-4 py-8 lg:grid-cols-[1fr_280px]">
-          <div>
-            {/* Featured + News */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <article className="border border-[#dde3ea] bg-white md:col-span-2">
-                <div className="h-[240px] border-b border-[#dde3ea] bg-[#e5ebf2]" />
-                <div className="p-4">
-                  <span className="inline-block border border-[#dde3ea] bg-[#f4f6f8] px-2 py-1 text-[12px] font-semibold text-[#1a3a6b]">
-                    À la une
-                  </span>
-                  <h2 className="mt-3 text-[22px] font-semibold leading-tight text-[#1a3a6b]">
-                    L'excellence au cœur des formations et de la recherche
-                  </h2>
-                  <p className="mt-2 text-[13px] text-[#5f6f80]">17 mai 2026</p>
-                </div>
-              </article>
+        <style>{`
+          @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+        `}</style>
+      </section>
 
-              {news.map((item) => (
-                <article key={item.title} className="border border-[#dde3ea] bg-white">
-                  <div className="h-[150px] border-b border-[#dde3ea] bg-[#e5ebf2]" />
-                  <div className="p-3">
-                    <p className="text-[12px] text-[#5f6f80]">{item.category}</p>
-                    <h3 className="mt-2 text-[16px] font-semibold leading-tight text-[#1a3a6b]">{item.title}</h3>
-                    <p className="mt-1 text-[12px] text-[#5f6f80]">{item.date}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
+      {/* SCROLL INDICATOR */}
+      <div style={{ textAlign: 'center', padding: '1rem', animation: 'bounce 2s infinite' }}>
+        <span style={{ color: '#C67037', fontSize: '1.5rem' }}>↓</span>
+      </div>
 
-            {/* Presentation Section */}
-            <section className="mt-6 border border-[#dde3ea] bg-white p-5">
-              <h2 className="border-b border-[#dde3ea] pb-3 text-[22px] font-semibold text-[#1a3a6b]">
-                Qui sommes-nous ?
-              </h2>
-              <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-[140px_1fr]">
-                <div className="h-[140px] border border-[#dde3ea] bg-[#f4f6f8]" />
-                <div className="text-[15px] leading-7 text-[#2c3e50]">
-                  <p>
-                    L'Université Cadi Ayyad est une institution d'enseignement supérieur reconnue pour son excellence académique et
-                    sa contribution à la recherche scientifique appliquée.
-                  </p>
-                  <a href="#" className="mt-3 inline-block font-semibold text-[#1a3a6b] hover:underline">
-                    Lire la suite →
-                  </a>
-                </div>
+      {/* STATS SECTION */}
+      <section style={{ backgroundColor: '#f9f9f9', padding: '4rem 1rem', borderTop: '1px solid #D9D9D9', borderBottom: '1px solid #D9D9D9' }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+          <h2 style={{ fontSize: '1.8rem', fontWeight: 700, textAlign: 'center', marginBottom: '3rem', color: '#262626' }}>Par Les Chiffres</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '2rem', textAlign: 'center' }}>
+            {[
+              { value: "120K+", label: "Étudiants et Chercheurs" },
+              { value: "15", label: "Établissements Partenaires" },
+              { value: "45+", label: "Laboratoires de Recherche" },
+              { value: "47", label: "Années d'Excellence" }
+            ].map((stat, idx) => (
+              <div key={idx} style={{ padding: '1.5rem', transition: 'transform 0.3s', cursor: 'pointer' }} onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-8px)'} onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
+                <p style={{ fontSize: '2.8rem', fontWeight: 700, color: '#C67037', margin: '0 0 0.5rem 0' }}>{stat.value}</p>
+                <p style={{ fontSize: '0.95rem', color: '#6f6f6f', margin: 0, fontWeight: 500 }}>{stat.label}</p>
               </div>
-            </section>
+            ))}
           </div>
+        </div>
 
-          {/* Sidebar - AVIS */}
-          <aside className="h-fit border border-[#dde3ea] bg-white">
-            <div className="border-b border-[#dde3ea] bg-[#c0392b] px-4 py-2 text-[13px] font-semibold text-white">
-              ⓘ AVIS
-            </div>
-            <div className="divide-y divide-[#dde3ea] p-3">
-              {sidebarNews.map((item) => (
-                <div key={item.title} className="py-3 first:pt-0">
-                  <h4 className="text-[14px] font-semibold leading-tight text-[#1a3a6b]">{item.title}</h4>
-                  <p className="mt-1 text-[12px] text-[#5f6f80]">{item.date}</p>
-                </div>
-              ))}
-            </div>
-          </aside>
-        </section>
+        <style>{`
+          @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+          }
+        `}</style>
+      </section>
 
-        {/* Key Stats */}
-        <section className="border-y border-[#dde3ea] bg-white py-10">
-          <div className="mx-auto max-w-[1200px] px-4">
-            <h2 className="mb-8 text-[28px] font-semibold text-[#1a3a6b]">Chiffres clés</h2>
-            <div className="grid grid-cols-1 border border-[#dde3ea] md:grid-cols-2 lg:grid-cols-4">
-              {stats.map((stat, idx) => (
-                <div
-                  key={stat.label}
-                  className={`p-6 text-center ${idx < stats.length - 1 && idx % 2 === 0 ? "md:border-r md:border-[#dde3ea]" : ""} ${
-                    idx < stats.length - 2 ? "lg:border-r lg:border-[#dde3ea]" : ""
-                  }`}
-                >
-                  <p className="text-[44px] font-semibold text-[#c0392b]">{stat.value}</p>
-                  <p className="mt-2 text-[13px] text-[#5f6f80]">{stat.label}</p>
-                </div>
-              ))}
-            </div>
+      {/* PILLARS SECTION */}
+      <section id="Projets" style={{ backgroundColor: '#fff', padding: '4rem 1rem' }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+          <h2 style={{ fontSize: '1.8rem', fontWeight: 700, marginBottom: '0.5rem', color: '#262626' }}>Piliers d'Excellence</h2>
+          <div style={{ height: '4px', width: '80px', backgroundColor: '#C67037', marginBottom: '2.5rem', borderRadius: '2px' }}></div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
+            {pillars.map((pillar, idx) => (
+              <div
+                key={idx}
+                style={{
+                  padding: '2.5rem',
+                  backgroundColor: '#f9f9f9',
+                  border: '1px solid #D9D9D9',
+                  borderRadius: '4px',
+                  transition: 'all 0.3s ease',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden',
+                  borderLeft: '4px solid transparent'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderLeftColor = '#C67037'
+                  e.currentTarget.style.transform = 'translateX(8px)'
+                  e.currentTarget.style.boxShadow = '0 8px 24px rgba(198,112,55,0.12)'
+                  e.currentTarget.style.backgroundColor = '#fff'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderLeftColor = 'transparent'
+                  e.currentTarget.style.transform = 'translateX(0)'
+                  e.currentTarget.style.boxShadow = 'none'
+                  e.currentTarget.style.backgroundColor = '#f9f9f9'
+                }}
+              >
+                <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>{pillar.icon}</div>
+                <h3 style={{ fontSize: '1.3rem', fontWeight: 700, margin: '0.5rem 0 1rem 0', color: '#262626' }}>{pillar.title}</h3>
+                <p style={{ fontSize: '0.95rem', color: '#737477', margin: 0, lineHeight: 1.6 }}>{pillar.desc}</p>
+              </div>
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Institutions Grid */}
-        <section className="mx-auto max-w-[1200px] px-4 py-10">
-          <h2 className="mb-6 text-[28px] font-semibold text-[#1a3a6b]">Nos établissements</h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-            {institutions.map((name) => (
-              <article key={name} className="border border-[#dde3ea] bg-white p-3 text-center">
-                <div className="mb-3 flex h-24 items-center justify-center border border-[#dde3ea] bg-[#f4f6f8]">
-                  <IconBuildingColumns />
+      {/* NEWS SECTION */}
+      <section id="Actualités" style={{ backgroundColor: '#f4f4f4', padding: '4rem 1rem', borderTop: '1px solid #D9D9D9' }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+          <h2 style={{ fontSize: '1.8rem', fontWeight: 700, marginBottom: '0.5rem', color: '#262626' }}>Actualités & Événements</h2>
+          <div style={{ height: '4px', width: '80px', backgroundColor: '#C67037', marginBottom: '2.5rem', borderRadius: '2px' }}></div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem' }}>
+            {news.map((item, idx) => (
+              <article
+                key={item.id}
+                style={{
+                  backgroundColor: '#fff',
+                  border: '1px solid #D9D9D9',
+                  borderRadius: '4px',
+                  overflow: 'hidden',
+                  transition: 'all 0.3s ease',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                  transform: 'translateY(0)'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-12px)'
+                  e.currentTarget.style.boxShadow = '0 12px 28px rgba(0,0,0,0.15)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)'
+                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)'
+                }}
+              >
+                {item.image && (
+                  <div style={{ height: '220px', overflow: 'hidden', backgroundColor: '#e8e8e8', position: 'relative' }}>
+                    <img 
+                      src={item.image} 
+                      alt={item.title}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
+                      onMouseEnter={(e) => e.target.style.transform = 'scale(1.08)'}
+                      onMouseLeave={(e) => e.target.style.transform = 'scale(1)'}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+                <div style={{ backgroundColor: '#262626', color: '#fff', padding: '1.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '1rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600, lineHeight: 1.4 }}>{item.title}</h3>
+                    <span style={{ backgroundColor: '#C67037', color: '#fff', padding: '0.5rem 0.8rem', fontSize: '0.75rem', fontWeight: 700, borderRadius: '3px', whiteSpace: 'nowrap', display: 'inline-block' }}>{item.category}</span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.85rem', color: '#d0d0d0' }}>📅 {item.date}</p>
                 </div>
-                <p className="text-[12px] font-semibold text-[#1a3a6b]">{name}</p>
+                <div style={{ padding: '1.5rem' }}>
+                  <p style={{ margin: 0, fontSize: '0.95rem', color: '#737477', lineHeight: 1.7 }}>{item.content}</p>
+                  <a href="#" style={{ display: 'inline-block', marginTop: '1rem', color: '#C67037', textDecoration: 'none', fontWeight: 600, fontSize: '0.9rem', transition: 'all 0.3s', cursor: 'pointer' }} onMouseEnter={(e) => { e.target.style.color = '#A85729'; e.target.style.textDecoration = 'underline' }} onMouseLeave={(e) => { e.target.style.color = '#C67037'; e.target.style.textDecoration = 'none' }}>Lire la suite →</a>
+                </div>
               </article>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Research Section */}
-        <section className="border-y border-[#dde3ea] bg-white py-10">
-          <div className="mx-auto max-w-[1200px] px-4">
-            <h2 className="mb-6 text-[28px] font-semibold text-[#1a3a6b]">Recherche et innovation</h2>
-            <div className="space-y-4">
-              {research.map((item) => (
-                <article key={item.title} className="border border-[#dde3ea] p-5">
-                  <h3 className="text-[18px] font-semibold text-[#1a3a6b]">{item.title}</h3>
-                  <p className="mt-2 text-[15px] leading-7 text-[#2c3e50]">{item.description}</p>
-                </article>
-              ))}
-            </div>
+      {/* CTA SECTION */}
+      <section style={{ backgroundColor: '#262626', padding: '4rem 1rem', textAlign: 'center', color: '#fff' }}>
+        <div style={{ maxWidth: '700px', margin: '0 auto' }}>
+          <h2 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '1.2rem' }}>Participez à la Transformation</h2>
+          <p style={{ fontSize: '1.05rem', lineHeight: 1.8, marginBottom: '2.5rem', color: '#d0d0d0' }}>
+            Rejoignez l'Initiative Smart City de l'UCA et façonnez l'avenir urbain de Marrakech.
+          </p>
+          <div style={{ display: 'flex', gap: '1.2rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button
+              style={{
+                backgroundColor: '#C67037',
+                color: '#fff',
+                padding: '14px 32px',
+                border: 'none',
+                fontSize: '0.95rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.3s',
+                borderRadius: '3px'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.backgroundColor = '#A85729'
+                e.target.style.transform = 'translateY(-2px)'
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = '#C67037'
+                e.target.style.transform = 'translateY(0)'
+              }}
+            >
+              Soumettre un Projet
+            </button>
+            <button
+              style={{
+                backgroundColor: 'transparent',
+                color: '#fff',
+                padding: '14px 32px',
+                border: '1px solid #D9D9D9',
+                fontSize: '0.95rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.3s',
+                borderRadius: '3px'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.backgroundColor = '#fff'
+                e.target.style.color = '#262626'
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = 'transparent'
+                e.target.style.color = '#fff'
+              }}
+            >
+              Nous Contacter
+            </button>
           </div>
-        </section>
-      </main>
+        </div>
+      </section>
 
       {/* FOOTER */}
-      <footer className="bg-[#1a3a6b] text-white">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-8 px-4 py-10 md:grid-cols-2 lg:grid-cols-4">
-          <section>
-            <p className="text-[18px] font-semibold">Université Cadi Ayyad</p>
-            <p className="mt-2 text-[14px] leading-6 text-white/80">Portail institutionnel dédié à l'excellence académique et l'innovation.</p>
-          </section>
-          <section>
-            <h3 className="text-[15px] font-semibold">Accès rapide</h3>
-            <ul className="mt-3 space-y-2 text-[14px] text-white/80">
-              <li>
-                <a href="#" className="hover:text-white">
-                  Accueil
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white">
-                  Formations
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white">
-                  Recherche
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white">
-                  Établissements
-                </a>
-              </li>
-            </ul>
-          </section>
-          <section>
-            <h3 className="text-[15px] font-semibold">Ressources</h3>
-            <ul className="mt-3 space-y-2 text-[14px] text-white/80">
-              <li>
-                <a href="#" className="hover:text-white">
-                  Espace Étudiants
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white">
-                  Portail de Recherche
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white">
-                  Offres d'emploi
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white">
-                  Agenda
-                </a>
-              </li>
-            </ul>
-          </section>
-          <section>
-            <h3 className="text-[15px] font-semibold">Contact</h3>
-            <address className="mt-3 space-y-2 text-[14px] not-italic text-white/80">
-              <p>Avenue Abdelkrim Khattabi</p>
-              <p>40000 Marrakech</p>
-              <p className="mt-3">contact@uca.ma</p>
-              <p>+212 5 24 43 46 00</p>
-            </address>
-          </section>
-        </div>
-        <div className="border-t border-white/20">
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-4 text-[12px] text-white/70 md:flex-row md:items-center md:justify-between">
-            <p>© 2026 Université Cadi Ayyad. Tous droits réservés.</p>
-            <div className="flex gap-3">
-              <a href="#" className="hover:text-white">
-                Politique de confidentialité
-              </a>
-              <span>·</span>
-              <a href="#" className="hover:text-white">
-                Mentions légales
-              </a>
-            </div>
+      <footer id="contact" style={{ backgroundColor: '#1a1a1a', color: '#ccc', padding: '3rem 1rem 1.5rem', borderTop: '4px solid #C67037' }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '2.5rem', marginBottom: '2rem' }}>
+          <div>
+            <h4 style={{ color: '#fff', fontWeight: 700, marginBottom: '1rem', fontSize: '1rem' }}>UCA Smart City</h4>
+            <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: '#aaa' }}>Initiative de l'Université Cadi Ayyad pour transformer les villes du futur avec innovation et durabilité.</p>
           </div>
+          <div>
+            <h4 style={{ color: '#fff', fontWeight: 700, marginBottom: '1rem', fontSize: '1rem' }}>Navigation</h4>
+            <ul style={{ listStyle: 'none', padding: 0 }}>
+              {['Projets', 'Formation', 'Actualités', 'À Propos'].map((link) => (
+                <li key={link} style={{ marginBottom: '0.7rem' }}>
+                  <a href="#" style={{ color: '#ccc', textDecoration: 'none', transition: 'color 0.3s', fontSize: '0.9rem' }} onMouseEnter={(e) => { e.target.style.color = '#C67037'; e.target.style.textDecoration = 'underline' }} onMouseLeave={(e) => { e.target.style.color = '#ccc'; e.target.style.textDecoration = 'none' }}>{link}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h4 style={{ color: '#fff', fontWeight: 700, marginBottom: '1rem', fontSize: '1rem' }}>Contact</h4>
+            <p style={{ fontSize: '0.9rem', margin: '0.6rem 0', color: '#aaa' }}>📧 smartcity@uca.ma</p>
+            <p style={{ fontSize: '0.9rem', margin: '0.6rem 0', color: '#aaa' }}>📱 +212 5 24 43 46 00</p>
+            <p style={{ fontSize: '0.9rem', margin: '0.6rem 0', color: '#aaa' }}>📍 Marrakech, Maroc</p>
+          </div>
+        </div>
+        <div style={{ textAlign: 'center', borderTop: '1px solid #333', paddingTop: '1.5rem', fontSize: '0.85rem', color: '#666' }}>
+          <p>© 2026 Université Cadi Ayyad - Smart City Initiative</p>
         </div>
       </footer>
     </div>
-  );
+  )
 }
